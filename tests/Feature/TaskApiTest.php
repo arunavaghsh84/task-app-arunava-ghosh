@@ -131,7 +131,7 @@ class TaskApiTest extends TestCase
 
         $responseData = $response->json();
         $this->assertCount(10, $responseData['data']); // 10 per page
-        $this->assertEquals(15, $responseData['meta']['total']);
+        $this->assertEquals(15, (int) $responseData['meta']['total']);
     }
 
     /**
@@ -196,13 +196,13 @@ class TaskApiTest extends TestCase
         $response = $this->getJson('/api/tasks?status=pending');
 
         $response->assertStatus(200);
-        $this->assertEquals(5, $response->json('meta.total'));
+        $this->assertEquals(5, (int) $response->json('meta.total'));
 
         // Test filtering by in_progress status
         $response = $this->getJson('/api/tasks?status=in_progress');
 
         $response->assertStatus(200);
-        $this->assertEquals(3, $response->json('meta.total'));
+        $this->assertEquals(3, (int) $response->json('meta.total'));
     }
 
     /**
@@ -217,21 +217,21 @@ class TaskApiTest extends TestCase
 
         $response->assertStatus(200);
         $this->assertCount(10, $response->json('data'));
-        $this->assertEquals(1, $response->json('meta.current_page'));
+        $this->assertEquals(1, (int) $response->json('meta.current_page'));
 
         // Test second page
         $response = $this->getJson('/api/tasks?page=2');
 
         $response->assertStatus(200);
         $this->assertCount(10, $response->json('data'));
-        $this->assertEquals(2, $response->json('meta.current_page'));
+        $this->assertEquals(2, (int) $response->json('meta.current_page'));
 
         // Test third page
         $response = $this->getJson('/api/tasks?page=3');
 
         $response->assertStatus(200);
         $this->assertCount(5, $response->json('data'));
-        $this->assertEquals(3, $response->json('meta.current_page'));
+        $this->assertEquals(3, (int) $response->json('meta.current_page'));
     }
 
     /**
@@ -252,7 +252,7 @@ class TaskApiTest extends TestCase
         $response->assertStatus(200);
 
         // Should only show 2 tasks (task2 is soft deleted)
-        $this->assertEquals(2, $response->json('meta.total'));
+        $this->assertEquals(2, (int) $response->json('meta.total'));
 
         // Verify deleted task is not in response
         $taskIds = collect($response->json('data'))->pluck('id')->toArray();
